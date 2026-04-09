@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to AI — Community Survey Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f0f4f8;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #3730a3 0%, #6d28d9 60%, #7c3aed 100%);
+      color: #fff;
+      padding: 2.75rem 2rem 2.25rem;
+      text-align: center;
+    }
+    .header h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header p  { margin-top: .4rem; opacity: .82; font-size: .95rem; }
+    .header .chips {
+      display: flex; justify-content: center; gap: .6rem;
+      flex-wrap: wrap; margin-top: 1rem;
+    }
+    .chip {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 999px;
+      padding: .25rem .8rem;
+      font-size: .78rem;
+      font-weight: 500;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 1360px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
+
+    .notice {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: .65rem 1rem;
+      font-size: .78rem;
+      color: #713f12;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr;       gap: 1.25rem; margin-bottom: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr;   gap: 1.25rem; margin-bottom: 1.25rem; }
+
+    /* ── Stat Cards ── */
+    .stat {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.2rem 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      text-align: center;
+    }
+    .stat-value { font-size: 2.25rem; font-weight: 800; line-height: 1; }
+    .stat-label { font-size: .72rem; color: #64748b; margin-top: .35rem; text-transform: uppercase; letter-spacing: .06em; }
+    .stat-sub   { font-size: .72rem; color: #94a3b8; margin-top: .2rem; }
+    .c-indigo  { color: #4f46e5; }
+    .c-purple  { color: #7c3aed; }
+    .c-cyan    { color: #0891b2; }
+    .c-green   { color: #16a34a; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem 1.6rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    }
+    .card-title {
+      font-size: .9rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+    }
+    .card-title .icon {
+      width: 26px; height: 26px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; flex-shrink: 0;
+    }
+    .bg-indigo { background: #eef2ff; }
+    .bg-purple { background: #f5f3ff; }
+    .bg-cyan   { background: #ecfeff; }
+    .bg-green  { background: #f0fdf4; }
+    .bg-orange { background: #fff7ed; }
+    .bg-pink   { background: #fdf2f8; }
+    .bg-amber  { background: #fffbeb; }
+
+    .chart-wrap { position: relative; }
+
+    /* ── Section Labels ── */
+    .section-label {
+      font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .09em;
+      color: #94a3b8; margin: 1.5rem 0 .75rem;
+    }
+
+    /* ── Takeaways ── */
+    .takeaways {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1rem; margin-bottom: 1.25rem;
+    }
+    .takeaway {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      border-top: 3px solid;
+    }
+    .takeaway h3 { font-size: .82rem; font-weight: 700; margin-bottom: .35rem; }
+    .takeaway p  { font-size: .78rem; color: #475569; line-height: 1.55; }
+    .ta-1 { border-color: #4f46e5; }
+    .ta-2 { border-color: #0891b2; }
+    .ta-3 { border-color: #16a34a; }
+    .ta-4 { border-color: #7c3aed; }
+    .ta-5 { border-color: #ea580c; }
+
+    /* ── Quotes ── */
+    .quotes-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1rem; margin-bottom: 1.25rem;
+    }
+    .quote-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      border-left: 4px solid;
+      display: flex; flex-direction: column; gap: .65rem;
+    }
+    .quote-text {
+      font-size: .82rem; font-style: italic;
+      color: #374151; line-height: 1.6;
+    }
+    .quote-meta { margin-top: auto; }
+    .quote-name { font-size: .75rem; font-weight: 700; }
+    .quote-role { font-size: .72rem; color: #94a3b8; margin-top: .1rem; }
+
+    .legend-sub { font-size: .72rem; color: #94a3b8; margin-bottom: .85rem; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .takeaways, .quotes-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .header h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════ HEADER ══════════════════════════ -->
+<div class="header">
+  <h1>How to AI — Community Survey Dashboard</h1>
+  <p>Insights from the "Help Us Build the Best Community for You" survey</p>
+  <div class="chips">
+    <span class="chip">📅 April 7–9, 2026</span>
+    <span class="chip">✅ 63 Total Responses</span>
+    <span class="chip">📊 25 Responses Analyzed</span>
+    <span class="chip">100% Completion Rate</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════ BODY ══════════════════════════ -->
+<div class="container">
+
+  <div class="notice">
+    Note: Charts are based on the 25 responses provided. Total survey reported 63 responses — percentages reflect the visible sample.
+  </div>
+
+  <!-- ── KPI Row ── -->
+  <div class="grid-4">
+    <div class="stat">
+      <div class="stat-value c-indigo">63</div>
+      <div class="stat-label">Total Responses</div>
+      <div class="stat-sub">as of Apr 9, 2026</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value c-purple">100%</div>
+      <div class="stat-label">Completion Rate</div>
+      <div class="stat-sub">all shown are completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value c-cyan">84%</div>
+      <div class="stat-label">Regular / Daily Users</div>
+      <div class="stat-sub">use AI daily or regularly</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value c-green">44%</div>
+      <div class="stat-label">Power Users</div>
+      <div class="stat-sub">AI is core to their daily work</div>
+    </div>
+  </div>
+
+  <!-- ── AI Usage + Role ── -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon bg-indigo">⚡</span>
+        Current AI Usage Level
+      </div>
+      <div class="chart-wrap" style="height:270px">
+        <canvas id="aiUsageChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon bg-purple">👤</span>
+        Role / Title Distribution
+      </div>
+      <div class="chart-wrap" style="height:270px">
+        <canvas id="roleChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Community Wants ── -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-title">
+      <span class="icon bg-green">🏘️</span>
+      What Members Most Want from the Community
+    </div>
+    <div class="chart-wrap" style="height:290px">
+      <canvas id="communityWantsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ── Topics ── -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-title">
+      <span class="icon bg-orange">🎯</span>
+      Topics Members Want to Explore in Depth
+    </div>
+    <div class="chart-wrap" style="height:265px">
+      <canvas id="topicsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ── Learning Formats ── -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon bg-pink">📚</span>
+        Learning Format — #1 Choice Votes
+      </div>
+      <div class="chart-wrap" style="height:255px">
+        <canvas id="formatFirstChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon bg-cyan">⚖️</span>
+        Learning Format — Weighted Preference Score
+      </div>
+      <div class="legend-sub">1st choice = 3 pts &nbsp;|&nbsp; 2nd = 2 pts &nbsp;|&nbsp; 3rd = 1 pt</div>
+      <div class="chart-wrap" style="height:215px">
+        <canvas id="formatWeightedChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Response Timeline ── -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-title">
+      <span class="icon bg-indigo">📅</span>
+      Response Volume by Day (25 visible responses)
+    </div>
+    <div class="chart-wrap" style="height:190px">
+      <canvas id="timelineChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ── Key Takeaways ── -->
+  <div class="section-label">Key Takeaways</div>
+  <div class="takeaways" style="grid-template-columns: repeat(3,1fr);">
+
+    <div class="takeaway ta-1">
+      <h3>Sophisticated Audience</h3>
+      <p>84% use AI regularly or daily — only 8% are experimenting. These are practitioners, not beginners. Content should match that sophistication.</p>
+    </div>
+
+    <div class="takeaway ta-2">
+      <h3>Proof Over Theory</h3>
+      <p>"Seeing real examples" and "getting answers" each topped community wants at 15 votes. Members want applied, specific content — not abstract frameworks.</p>
+    </div>
+
+    <div class="takeaway ta-3">
+      <h3>Productivity is King</h3>
+      <p>72% want help getting more done in less time. Marketing (48%) and building tools without a developer (40%) are strong second and third priorities.</p>
+    </div>
+
+    <div class="takeaway ta-4">
+      <h3>Live Formats Win</h3>
+      <p>All three formats are in demand. The live half-day leads on weighted score (59 pts) — it's the easiest commitment with high perceived value.</p>
+    </div>
+
+    <div class="takeaway ta-5">
+      <h3>Voice & Accountability Gap</h3>
+      <p>Multiple respondents flagged a fear of sounding "AI-generic." Accountability also surfaced — people want structure to act, not just consume content.</p>
+    </div>
+
+  </div>
+
+  <!-- ── Notable Quotes ── -->
+  <div class="section-label">Notable Voices from Respondents</div>
+  <div class="quotes-grid">
+
+    <div class="quote-card" style="border-color:#4f46e5">
+      <div class="quote-text">"The biggest obstacle isn't capability, it's integration into a fast-moving, relationship-driven workflow… Getting AI to hold the full picture of a relationship without me re-briefing it every time is the single biggest drag."</div>
+      <div class="quote-meta">
+        <div class="quote-name" style="color:#4f46e5">Olivia Leavengood</div>
+        <div class="quote-role">Fractional Chief of Staff</div>
+      </div>
+    </div>
+
+    <div class="quote-card" style="border-color:#7c3aed">
+      <div class="quote-text">"I have an eye for good writing but the manual writing process is so painful & AI-generated texts sound so bad that I don't want to have it represent my brand."</div>
+      <div class="quote-meta">
+        <div class="quote-name" style="color:#7c3aed">Ngoc Kaylie Truong</div>
+        <div class="quote-role">CEO / Owner</div>
+      </div>
+    </div>
+
+    <div class="quote-card" style="border-color:#0891b2">
+      <div class="quote-text">"I am not sure how to provide the necessary context to specific projects/processes. And I am not sure how to make things repeatable without mistakes in the output."</div>
+      <div class="quote-meta">
+        <div class="quote-name" style="color:#0891b2">Kyle McGovern</div>
+        <div class="quote-role">Sales / YouTube Channel Host</div>
+      </div>
+    </div>
+
+    <div class="quote-card" style="border-color:#16a34a">
+      <div class="quote-text">"I believe increased responsiveness & engagement in your private channels are going to boost morale a lot & retain current users as well as a good hook for newcomers."</div>
+      <div class="quote-meta">
+        <div class="quote-name" style="color:#16a34a">Ngoc Kaylie Truong</div>
+        <div class="quote-role">CEO / Owner</div>
+      </div>
+    </div>
+
+    <div class="quote-card" style="border-color:#ea580c">
+      <div class="quote-text">"I love all the stuff that Ruben shares but sometimes I feel like I'm in a rabbit hole… I definitely pay attention for anything that Ruben says because as I told my husband, I do whatever Ruben says."</div>
+      <div class="quote-meta">
+        <div class="quote-name" style="color:#ea580c">Rosie Zilinskas</div>
+        <div class="quote-role">Keynote Speaker / Career Coach</div>
+      </div>
+    </div>
+
+    <div class="quote-card" style="border-color:#db2777">
+      <div class="quote-text">"The amount of content is overwhelming to me. I am learning and doing each day, and at the same time questioning whether what I am learning is the best investment of my time and energy."</div>
+      <div class="quote-meta">
+        <div class="quote-name" style="color:#db2777">Matthew Grande</div>
+        <div class="quote-role">Founder / Executive Coach</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<!-- ══════════════════════════ CHARTS ══════════════════════════ -->
+<script>
+  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
+  Chart.defaults.plugins.legend.labels.padding = 14;
+  Chart.defaults.plugins.legend.labels.font = { size: 11 };
+
+  const P = { indigo:'#4f46e5', purple:'#7c3aed', cyan:'#0891b2', green:'#16a34a', orange:'#ea580c', pink:'#db2777', amber:'#d97706', slate:'#64748b' };
+  const A = (c, a=0.85) => c + Math.round(a*255).toString(16).padStart(2,'0');
+
+  /* ── AI Usage ── */
+  new Chart(document.getElementById('aiUsageChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Core part of work every day','Use regularly, figuring out more','Helping team use it','Experimenting / getting started'],
+      datasets: [{ data: [11,10,2,2], backgroundColor: [P.indigo,P.cyan,P.green,P.amber], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: {
+        legend: { position:'right' },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw} (${Math.round(c.raw/25*100)}%)` } }
+      }
+    }
+  });
+
+  /* ── Role Distribution ── */
+  new Chart(document.getElementById('roleChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Founder / CEO / Owner','Consultant / Advisor','Sales / Marketing','Coach / Speaker','Technical / Developer','Director / Executive'],
+      datasets: [{ data: [10,6,4,2,2,1], backgroundColor: [P.indigo,P.purple,P.cyan,P.pink,P.green,P.orange], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: {
+        legend: { position:'right' },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw} (${Math.round(c.raw/25*100)}%)` } }
+      }
+    }
+  });
+
+  /* ── Community Wants ── */
+  new Chart(document.getElementById('communityWantsChart'), {
+    type: 'bar',
+    data: {
+      labels: [
+        'Seeing real examples of AI in practice',
+        'Getting answers to specific implementation Qs',
+        'Instructor-led live programs',
+        'Direct access to Ruben (live Q&As)',
+        'Early / exclusive access to new content',
+        'Accountability & motivation to implement',
+        'Connecting with other practitioners'
+      ],
+      datasets: [{
+        label: 'Responses',
+        data: [15,15,12,7,7,6,3],
+        backgroundColor: [P.indigo,P.indigo,P.purple,P.purple,P.cyan,P.cyan,P.green].map(c=>A(c,.75)),
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.raw} of 25 (${Math.round(c.raw/25*100)}%)` } }
+      },
+      scales: {
+        x: { grid: { color:'#f1f5f9' }, max: 18, ticks: { stepSize: 1, font:{size:11} } },
+        y: { grid: { display: false }, ticks: { font:{size:11.5} } }
+      }
+    }
+  });
+
+  /* ── Topics ── */
+  new Chart(document.getElementById('topicsChart'), {
+    type: 'bar',
+    data: {
+      labels: [
+        'Getting more done (productivity & focus)',
+        'Marketing myself / my business with AI',
+        'Building tools & apps (no developer needed)',
+        'Staying ahead as AI changes my industry',
+        'Writing & publishing content without losing voice',
+        'Launching / growing a consulting business',
+        'Leading my team through an AI transition'
+      ],
+      datasets: [{
+        label: 'Responses',
+        data: [18,12,10,9,8,8,3],
+        backgroundColor: [P.orange,P.pink,P.indigo,P.cyan,P.green,P.purple,P.amber].map(c=>A(c,.75)),
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.raw} of 25 (${Math.round(c.raw/25*100)}%)` } }
+      },
+      scales: {
+        x: { grid: { color:'#f1f5f9' }, max: 21, ticks: { stepSize: 1, font:{size:11} } },
+        y: { grid: { display: false }, ticks: { font:{size:11.5} } }
+      }
+    }
+  });
+
+  /* ── Learning Format — 1st Choice ── */
+  new Chart(document.getElementById('formatFirstChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Multi-week cohort\n(2–4 weeks)', 'Live half-day\n(2–3 hours)', 'Live full-day\n(4–6 hours)'],
+      datasets: [{
+        label: 'Top Choice Votes',
+        data: [10, 9, 6],
+        backgroundColor: [A(P.indigo,.8), A(P.purple,.8), A(P.cyan,.8)],
+        borderRadius: 10, borderSkipped: false, barPercentage: 0.55
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.raw} people chose this #1` } }
+      },
+      scales: {
+        y: { grid: { color:'#f1f5f9' }, max: 13, ticks: { stepSize: 1, font:{size:11} } },
+        x: { grid: { display: false }, ticks: { font:{size:11} } }
+      }
+    }
+  });
+
+  /* ── Learning Format — Weighted ── */
+  new Chart(document.getElementById('formatWeightedChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Live half-day\n(2–3 hrs)', 'Multi-week cohort\n(2–4 wks)', 'Live full-day\n(4–6 hrs)'],
+      datasets: [{
+        label: 'Weighted Score',
+        data: [59, 50, 41],
+        backgroundColor: [A(P.purple,.8), A(P.indigo,.8), A(P.cyan,.8)],
+        borderRadius: 10, borderSkipped: false, barPercentage: 0.55
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` Weighted score: ${c.raw} pts` } }
+      },
+      scales: {
+        y: { grid: { color:'#f1f5f9' }, max: 70, ticks: { font:{size:11} } },
+        x: { grid: { display: false }, ticks: { font:{size:11} } }
+      }
+    }
+  });
+
+  /* ── Response Timeline ── */
+  new Chart(document.getElementById('timelineChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Apr 7, 2026', 'Apr 8, 2026', 'Apr 9, 2026 (partial)'],
+      datasets: [{
+        label: 'Responses',
+        data: [8, 14, 3],
+        backgroundColor: A(P.indigo, .55),
+        borderColor: P.indigo,
+        borderWidth: 2,
+        borderRadius: 8, borderSkipped: false, barPercentage: 0.45
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.raw} responses` } }
+      },
+      scales: {
+        y: { grid: { color:'#f1f5f9' }, max: 18, ticks: { stepSize: 2, font:{size:11} } },
+        x: { grid: { display: false }, ticks: { font:{size:11} } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
